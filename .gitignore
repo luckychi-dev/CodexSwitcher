@@ -1,0 +1,22 @@
+.DS_Store
+build/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Codex / authentication
+auth.json
+*.token
+*.session
+credentials/
+accounts.local/
+secrets/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tooling
+.freebuff/
