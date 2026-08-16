@@ -83,6 +83,11 @@ extension AccountStore {
             alias: "",
             desktopState: "-"
         )
+        return uniqueProfileName(startingWith: sanitizedProfileBaseName(from: metadata))
+    }
+
+    /// Derives a profile-name base from account metadata, preferring the email local-part.
+    func sanitizedProfileBaseName(from metadata: AuthMetadata) -> String {
         let base: String
         if metadata.email != "-" {
             base = metadata.email
@@ -95,17 +100,45 @@ extension AccountStore {
             base = "codex"
         }
 
+        // Only ASCII letters/digits and the separators the shell validator allows.
         let cleaned = base
             .lowercased()
             .map { character -> Character in
-                if character.isLetter || character.isNumber || character == "." || character == "_" || character == "-" {
+                if character.isASCII,
+                   character.isLetter || character.isNumber || character == "." || character == "_" || character == "-" {
                     return character
                 }
                 return "-"
             }
         let prefix = String(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: ".-_"))
-        let candidate = prefix.isEmpty ? "codex" : prefix
-        return uniqueProfileName(startingWith: candidate)
+        return prefix.isEmpty ? "codex" : prefix
+    }
+
+    /// Chooses the profile to capture the machine-default account into when no active
+    /// profile is recorded. Reuses an existing profile only when it is the same account
+    /// (checked before any overwrite); otherwise picks a fresh unique name.
+    func autoCaptureProfileName(for currentMetadata: AuthMetadata) -> String {
+        let base = sanitizedProfileBaseName(from: currentMetadata)
+        let profilesURL = switcherHome.appendingPathComponent("profiles")
+        var candidate = base
+        var index = 2
+        while true {
+            let exists = FileManager.default.fileExists(atPath: profilesURL.appendingPathComponent(candidate).path)
+            if !exists {
+                return candidate
+            }
+            if profilesRepresentSameAccount(currentMetadata, metadata(forProfile: candidate)) {
+                return candidate
+            }
+            candidate = "\(base)-\(index)"
+            index += 1
+        }
+    }
+
+    func profilesRepresentSameAccount(_ a: AuthMetadata, _ b: AuthMetadata) -> Bool {
+        if a.email != "-", b.email != "-", a.email == b.email { return true }
+        if a.accountID != "-", b.accountID != "-", a.accountID == b.accountID { return true }
+        return false
     }
 
     func uniqueProfileName(startingWith base: String) -> String {

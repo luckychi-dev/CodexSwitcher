@@ -49,18 +49,16 @@ struct MenuBarSwitcherView: View {
         }
         .padding(14)
         .frame(width: 326)
-        .background(LiquidGlassBackground(themeMode: store.themeMode))
-        .preferredColorScheme(store.themeMode.colorScheme)
-        .tint(store.themeMode.accent)
+        .background(LiquidGlassBackground())
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: "person.2.badge.key.fill")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(store.themeMode.accent)
+                .foregroundStyle(Color.accentColor)
                 .frame(width: 30, height: 30)
-                .liquidGlass(cornerRadius: 7, tint: store.themeMode.accent)
+                .liquidGlass(cornerRadius: 7, tint: Color.accentColor)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Codex Accounts")
@@ -73,15 +71,6 @@ struct MenuBarSwitcherView: View {
             }
 
             Spacer()
-
-            Button {
-                store.setThemeMode(store.themeMode == .dark ? .light : .dark)
-            } label: {
-                Image(systemName: store.themeMode.systemImage)
-                    .frame(width: 22, height: 22)
-            }
-            .buttonStyle(.borderless)
-            .help("Switch theme")
 
             Button(action: refresh) {
                 Image(systemName: "arrow.clockwise")
@@ -182,7 +171,7 @@ struct MenuBarSwitcherView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlass(cornerRadius: 8, tint: store.themeMode.accent)
+        .liquidGlass(cornerRadius: 8, tint: Color.accentColor)
     }
 
     private var messageRow: some View {

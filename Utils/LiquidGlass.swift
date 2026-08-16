@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LiquidGlassBackground: View {
-    let themeMode: AppThemeMode
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
@@ -9,15 +9,15 @@ struct LiquidGlassBackground: View {
                 .fill(.regularMaterial)
             LinearGradient(
                 colors: [
-                    themeMode.accent.opacity(themeMode == .dark ? 0.22 : 0.16),
-                    Color(nsColor: .windowBackgroundColor).opacity(themeMode == .dark ? 0.54 : 0.70),
-                    Color(nsColor: .controlAccentColor).opacity(themeMode == .dark ? 0.10 : 0.08)
+                    Color.accentColor.opacity(colorScheme == .dark ? 0.20 : 0.12),
+                    Color(nsColor: .windowBackgroundColor).opacity(colorScheme == .dark ? 0.56 : 0.72),
+                    Color(nsColor: .controlAccentColor).opacity(colorScheme == .dark ? 0.10 : 0.07)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             Rectangle()
-                .fill(themeMode == .dark ? Color.black.opacity(0.18) : Color.white.opacity(0.10))
+                .fill(colorScheme == .dark ? Color.black.opacity(0.16) : Color.white.opacity(0.08))
         }
         .ignoresSafeArea()
     }

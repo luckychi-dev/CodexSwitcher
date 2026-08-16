@@ -1,7 +1,7 @@
 import Foundation
 
 extension AccountStore {
-    func perform(_ args: [String], successMessage: String, refreshUsage: Bool = true, afterSuccess: (() -> Void)? = nil) {
+    func perform(_ args: [String], successMessage: String, refreshUsage: Bool = true, afterSuccess: (() -> Void)? = nil, completion: ((Bool) -> Void)? = nil) {
         isWorking = true
         message = "Working..."
         DispatchQueue.global(qos: .userInitiated).async {
@@ -12,8 +12,10 @@ extension AccountStore {
                     afterSuccess?()
                     self.message = successMessage
                     self.reload(refreshUsage: refreshUsage)
+                    completion?(true)
                 } else {
                     self.message = result.output.isEmpty ? "Command failed." : result.output
+                    completion?(false)
                 }
             }
         }

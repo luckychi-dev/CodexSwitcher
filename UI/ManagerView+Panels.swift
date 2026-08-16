@@ -7,23 +7,25 @@ extension ManagerView {
             VStack(spacing: 12) {
                 UsageMeterRow(
                     title: "Context",
-                    leftPercent: snapshot.contextLeftPercent,
+                    remainingPercent: snapshot.contextLeftPercent,
                     detail: "\(formatNumber(snapshot.contextUsed)) used / \(compactNumber(snapshot.contextWindow))",
                     resetText: snapshot.model == "-" ? "No thread data" : snapshot.model,
                     color: .blue
                 )
 
-                UsageMeterRow(
-                    title: "5h limit",
-                    leftPercent: snapshot.primaryLimit?.leftPercent,
-                    detail: nil,
-                    resetText: resetText(for: snapshot.primaryLimit),
-                    color: .green
-                )
+                if snapshot.primaryLimit != nil {
+                    UsageMeterRow(
+                        title: "5h limit",
+                        remainingPercent: snapshot.primaryLimit?.leftPercent,
+                        detail: nil,
+                        resetText: resetText(for: snapshot.primaryLimit),
+                        color: .green
+                    )
+                }
 
                 UsageMeterRow(
                     title: "7d limit",
-                    leftPercent: snapshot.secondaryLimit?.leftPercent,
+                    remainingPercent: snapshot.secondaryLimit?.leftPercent,
                     detail: nil,
                     resetText: resetText(for: snapshot.secondaryLimit),
                     color: .orange
@@ -122,7 +124,7 @@ extension ManagerView {
                         .padding(12)
                 }
                 .frame(height: 132)
-                .liquidGlass(cornerRadius: 8, tint: store.themeMode.accent)
+                .liquidGlass(cornerRadius: 8, tint: Color.accentColor)
 
             }
         }

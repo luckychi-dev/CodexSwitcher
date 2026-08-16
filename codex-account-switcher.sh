@@ -13,10 +13,17 @@ CODEX_AUTH_FILE="${CODEX_AUTH_FILE:-$HOME/.codex/auth.json}"
 CODEX_APP_SUPPORT="${CODEX_APP_SUPPORT:-$HOME/Library/Application Support/Codex}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/lib/common.sh"
-source "$SCRIPT_DIR/lib/sync.sh"
-source "$SCRIPT_DIR/lib/commands.sh"
-source "$SCRIPT_DIR/lib/import-export.sh"
+if [[ -d "$SCRIPT_DIR/lib" ]]; then
+  source "$SCRIPT_DIR/lib/common.sh"
+  source "$SCRIPT_DIR/lib/sync.sh"
+  source "$SCRIPT_DIR/lib/commands.sh"
+  source "$SCRIPT_DIR/lib/import-export.sh"
+else
+  source "$SCRIPT_DIR/common.sh"
+  source "$SCRIPT_DIR/sync.sh"
+  source "$SCRIPT_DIR/commands.sh"
+  source "$SCRIPT_DIR/import-export.sh"
+fi
 
 usage() {
   cat <<'USAGE'

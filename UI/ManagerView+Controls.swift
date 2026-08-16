@@ -122,7 +122,7 @@ extension ManagerView {
             }
             .controlSize(.small)
             .padding(10)
-            .liquidGlass(cornerRadius: 8, tint: store.themeMode.accent)
+            .liquidGlass(cornerRadius: 8, tint: Color.accentColor)
 
             HStack(spacing: 10) {
                 Button {
@@ -171,6 +171,6 @@ extension ManagerView {
             }
         }
         .padding(16)
-        .liquidGlass(cornerRadius: 8, tint: store.themeMode.accent)
+        .liquidGlass(cornerRadius: 8, tint: Color.accentColor)
     }
 }

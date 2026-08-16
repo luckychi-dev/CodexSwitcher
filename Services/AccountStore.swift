@@ -14,7 +14,10 @@ final class AccountStore: ObservableObject {
     @Published var selectedTokenKey: String = "access_token"
     @Published var revealToken: Bool = false
     @Published var privacyMode: Bool
-    @Published var themeMode: AppThemeMode
+    @Published var switchingProfileID: String?
+    @Published var switchSucceeded = false
+    @Published var switchError: String?
+    @Published var switchErrorProfileID: String?
     @Published var aliasDraft: String = ""
     @Published var isEditingAlias: Bool = false
     @Published var profileNameDraft: String = ""
@@ -36,6 +39,7 @@ final class AccountStore: ObservableObject {
     var autoSaveTimer: Timer?
     var isAutoSaving = false
     var lastAutoSaveFingerprint = ""
+    var successClearWorkItem: DispatchWorkItem?
 
     init() {
         let home = FileManager.default.homeDirectoryForCurrentUser
@@ -56,8 +60,6 @@ final class AccountStore: ObservableObject {
             scriptPath = FileManager.default.currentDirectoryPath + "/codex-account-switcher.sh"
         }
         privacyMode = UserDefaults.standard.bool(forKey: "CodexSwitcherPrivacyMode")
-        let storedThemeMode = UserDefaults.standard.string(forKey: themeModeDefaultsKey) ?? AppThemeMode.dark.rawValue
-        themeMode = AppThemeMode(rawValue: storedThemeMode) ?? .dark
         usageSnapshotsByProfile = loadUsageSnapshotsByProfile()
         usageValidSinceByProfile = loadUsageValidSinceByProfile()
 
@@ -67,6 +69,7 @@ final class AccountStore: ObservableObject {
 
     deinit {
         autoSaveTimer?.invalidate()
+        successClearWorkItem?.cancel()
     }
 
     static func emptyMetadata() -> AuthMetadata {
@@ -164,11 +167,6 @@ final class AccountStore: ObservableObject {
     func togglePrivacyMode() {
         privacyMode.toggle()
         UserDefaults.standard.set(privacyMode, forKey: "CodexSwitcherPrivacyMode")
-    }
-
-    func setThemeMode(_ mode: AppThemeMode) {
-        themeMode = mode
-        UserDefaults.standard.set(mode.rawValue, forKey: themeModeDefaultsKey)
     }
 
     func displaySensitive(_ value: String) -> String {

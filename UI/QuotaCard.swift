@@ -43,8 +43,11 @@ struct AccountQuotaCard: View {
             }
 
             VStack(spacing: 13) {
-                CardQuotaLine(title: "5-hour limit", limit: snapshot.primaryLimit, color: .green)
-                CardQuotaLine(title: "Weekly limit", limit: snapshot.secondaryLimit, color: .green)
+                usageRemainingLine
+                if snapshot.primaryLimit != nil {
+                    CardQuotaLine(title: "5-hour limit", limit: snapshot.primaryLimit, color: .green)
+                }
+                CardQuotaLine(title: "Weekly", limit: snapshot.secondaryLimit, color: .green)
             }
 
             HStack(spacing: 10) {
@@ -81,6 +84,27 @@ struct AccountQuotaCard: View {
         )
         .shadow(color: Color.black.opacity(0.10), radius: 12, x: 0, y: 8)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private var usageRemainingLine: some View {
+        HStack {
+            Text("Usage remaining")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.primary.opacity(0.88))
+            Spacer()
+            Text(usageRemainingText)
+                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .foregroundStyle(quotaLevelColor(usageRemainingPercent, fallback: .green))
+        }
+    }
+
+    private var usageRemainingPercent: Double? {
+        snapshot.secondaryLimit?.leftPercent ?? snapshot.primaryLimit?.leftPercent
+    }
+
+    private var usageRemainingText: String {
+        guard let usageRemainingPercent else { return "--" }
+        return "\(Int(usageRemainingPercent.rounded()))%"
     }
 
     private var planText: String {
@@ -121,14 +145,14 @@ struct CardQuotaLine: View {
                     .frame(width: 92, alignment: .trailing)
             }
 
-            QuotaProgressBar(usedPercent: limit?.usedPercent, color: levelColor)
+            QuotaProgressBar(remainingPercent: limit?.leftPercent, color: levelColor)
                 .frame(height: 8)
         }
     }
 
     private var percentText: String {
         guard let limit else { return "--" }
-        return "\(Int(limit.usedPercent.rounded()))%"
+        return "\(Int(limit.leftPercent.rounded()))%"
     }
 
     private var resetText: String {
@@ -139,7 +163,7 @@ struct CardQuotaLine: View {
     }
 
     private var levelColor: Color {
-        quotaLevelColor(limit?.usedPercent, fallback: color)
+        quotaLevelColor(limit?.leftPercent, fallback: color)
     }
 }
 

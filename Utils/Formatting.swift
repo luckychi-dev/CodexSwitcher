@@ -1,10 +1,17 @@
 import Foundation
 import SwiftUI
 
-func quotaLevelColor(_ usedPercent: Double?, fallback: Color) -> Color {
-    guard let usedPercent else { return .secondary }
-    if usedPercent >= 90 { return .red }
-    if usedPercent >= 70 { return .orange }
+/// Converts an API "used" percentage (0–100) into the percentage remaining, clamped to 0...100.
+func remainingPercent(fromUsed usedPercent: Double?) -> Double? {
+    guard let usedPercent else { return nil }
+    return max(0, min(100, 100 - usedPercent))
+}
+
+/// Colors a quota value where `remainingPercent` is the percentage of quota remaining (0–100).
+func quotaLevelColor(_ remainingPercent: Double?, fallback: Color) -> Color {
+    guard let remainingPercent else { return .secondary }
+    if remainingPercent <= 10 { return .red }
+    if remainingPercent <= 30 { return .orange }
     return fallback
 }
 

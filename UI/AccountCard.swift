@@ -43,11 +43,13 @@ struct DashboardAccountCard: View {
                 }
 
                 VStack(spacing: 8) {
-                    DashboardQuotaLine(title: "5h", limit: snapshot.primaryLimit, color: .green)
+                    if snapshot.primaryLimit != nil {
+                        DashboardQuotaLine(title: "5h", limit: snapshot.primaryLimit, color: .green)
+                    }
                     DashboardQuotaLine(title: "7d", limit: snapshot.secondaryLimit, color: .orange)
                     DashboardQuotaLine(
                         title: "Ctx",
-                        usedPercent: contextUsedPercent,
+                        remainingPercent: remainingPercent(fromUsed: contextUsedPercent),
                         detail: contextDetail,
                         color: .blue
                     )

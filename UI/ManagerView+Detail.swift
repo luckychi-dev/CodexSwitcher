@@ -63,7 +63,7 @@ extension ManagerView {
             }
         }
         .padding(18)
-        .liquidGlass(cornerRadius: 8, tint: store.themeMode.accent, isProminent: true)
+        .liquidGlass(cornerRadius: 8, tint: Color.accentColor, isProminent: true)
     }
 
     var dashboardColumns: [GridItem] {

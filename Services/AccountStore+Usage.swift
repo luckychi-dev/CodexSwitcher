@@ -24,6 +24,19 @@ extension AccountStore {
         }
     }
 
+    /// Refreshes usage for a single profile (used by the sidebar row refresh action).
+    func refreshUsageSnapshot(for profileID: String) {
+        let minDate = usageValidSinceByProfile[profileID]
+        DispatchQueue.global(qos: .utility).async {
+            let snapshot = self.readUsageSnapshot(forProfile: profileID, minRateLimitDate: minDate)
+            DispatchQueue.main.async {
+                guard let snapshot else { return }
+                self.usageSnapshotsByProfile[profileID] = snapshot
+                self.saveUsageSnapshotsByProfile()
+            }
+        }
+    }
+
     func refreshUsageSnapshotAsync() {
         let profileID = activeProfile.isEmpty ? currentSelection : activeProfile
         let minDate = usageValidSinceByProfile[profileID]

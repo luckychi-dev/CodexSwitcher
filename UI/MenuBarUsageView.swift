@@ -22,19 +22,21 @@ struct MenuBarUsageView: View {
 
             MenuBarUsageMeterRow(
                 title: "Context",
-                leftPercent: snapshot.contextLeftPercent,
+                remainingPercent: snapshot.contextLeftPercent,
                 detail: "\(compactNumber(snapshot.contextUsed))/\(compactNumber(snapshot.contextWindow))"
             )
 
-            MenuBarUsageMeterRow(
-                title: "5h",
-                leftPercent: snapshot.primaryLimit?.leftPercent,
-                detail: resetText(for: snapshot.primaryLimit)
-            )
+            if snapshot.primaryLimit != nil {
+                MenuBarUsageMeterRow(
+                    title: "5h",
+                    remainingPercent: snapshot.primaryLimit?.leftPercent,
+                    detail: resetText(for: snapshot.primaryLimit)
+                )
+            }
 
             MenuBarUsageMeterRow(
                 title: "7d",
-                leftPercent: snapshot.secondaryLimit?.leftPercent,
+                remainingPercent: snapshot.secondaryLimit?.leftPercent,
                 detail: resetText(for: snapshot.secondaryLimit)
             )
         }
@@ -50,7 +52,7 @@ struct MenuBarUsageView: View {
 
 struct MenuBarUsageMeterRow: View {
     let title: String
-    let leftPercent: Double?
+    let remainingPercent: Double?
     let detail: String
 
     var body: some View {
@@ -61,12 +63,12 @@ struct MenuBarUsageMeterRow: View {
                 .frame(width: 46, alignment: .leading)
 
             GeometryReader { proxy in
-                let progress = max(0, min(1, (leftPercent ?? 0) / 100))
+                let progress = max(0, min(1, (remainingPercent ?? 0) / 100))
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(Color(nsColor: .separatorColor).opacity(0.32))
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(leftPercent == nil ? Color.secondary.opacity(0.25) : Color.accentColor.opacity(0.78))
+                        .fill(remainingPercent == nil ? Color.secondary.opacity(0.25) : Color.accentColor.opacity(0.78))
                         .frame(width: proxy.size.width * progress)
                 }
             }
@@ -75,7 +77,7 @@ struct MenuBarUsageMeterRow: View {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(leftText)
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(leftPercent == nil ? .secondary : .primary)
+                    .foregroundStyle(remainingPercent == nil ? .secondary : .primary)
                 Text(detail)
                     .font(.system(size: 9, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -86,7 +88,7 @@ struct MenuBarUsageMeterRow: View {
     }
 
     private var leftText: String {
-        guard let leftPercent else { return "--%" }
-        return "\(Int(leftPercent.rounded()))%"
+        guard let remainingPercent else { return "--%" }
+        return "\(Int(remainingPercent.rounded()))%"
     }
 }

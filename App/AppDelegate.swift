@@ -134,13 +134,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             newWindow.isReleasedWhenClosed = false
             newWindow.collectionBehavior = [.moveToActiveSpace]
             newWindow.level = .floating
-            newWindow.minSize = NSSize(width: 1120, height: 640)
+            newWindow.minSize = NSSize(width: 900, height: 560)
             let visibleFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 80, y: 80, width: 1200, height: 800)
             let frame = NSRect(
-                x: visibleFrame.midX - 540,
-                y: visibleFrame.midY - 360,
-                width: 1080,
-                height: 720
+                x: visibleFrame.midX - 490,
+                y: visibleFrame.midY - 320,
+                width: 980,
+                height: 640
             )
             newWindow.setFrame(frame, display: true)
             window = newWindow

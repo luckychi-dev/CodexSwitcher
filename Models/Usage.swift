@@ -9,7 +9,7 @@ struct UsageLimitWindow: Codable {
     let resetAt: Date?
 
     var leftPercent: Double {
-        max(0, min(100, 100 - usedPercent))
+        remainingPercent(fromUsed: usedPercent) ?? 0
     }
 }
 
@@ -34,7 +34,7 @@ struct CodexUsageSnapshot: Codable {
 
     var contextLeftPercent: Double {
         guard contextWindow > 0 else { return 0 }
-        return max(0, min(100, 100 - (Double(contextUsed) / Double(contextWindow) * 100)))
+        return remainingPercent(fromUsed: Double(contextUsed) / Double(contextWindow) * 100) ?? 0
     }
 }
 
